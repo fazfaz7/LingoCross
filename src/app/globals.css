@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: #f7f8ff;
+  font-family: var(--font-nunito), 'Nunito', sans-serif;
+}
+
+/* Duo-style pressed button effect */
+.btn-press {
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn-press:active {
+  transform: translateY(3px);
+  box-shadow: none !important;
+}
+
+@media print {
+  body > * { display: none !important; }
+  .print-view { display: block !important; position: static !important; left: 0 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
