@@ -18,26 +18,56 @@ export function buildCrossword(wordClues: WordClue[]): CrosswordData | null {
     clue: wc.clue,
   }))
 
-  const layoutResult = layoutGenerator.generateLayout(inputWords)
-  const placed = layoutResult.result.filter(e => e.orientation !== 'none')
+  const MAX_GRID = 20
+
+  let layoutResult: ReturnType<typeof layoutGenerator.generateLayout>
+  try {
+    layoutResult = layoutGenerator.generateLayout(inputWords)
+  } catch {
+    return null
+  }
+
+  if (!layoutResult?.result || !Array.isArray(layoutResult.result)) return null
+  let placed = layoutResult.result.filter(e => e.orientation !== 'none')
 
   if (placed.length === 0) return null
 
   // Compute bounding box (library uses 1-based coords)
-  let maxRow = 0
-  let maxCol = 0
-  for (const entry of placed) {
-    if (entry.orientation === 'across') {
-      maxCol = Math.max(maxCol, entry.startx - 1 + entry.answer.length)
-      maxRow = Math.max(maxRow, entry.starty)
-    } else {
-      maxRow = Math.max(maxRow, entry.starty - 1 + entry.answer.length)
-      maxCol = Math.max(maxCol, entry.startx)
+  const computeBounds = (entries: typeof placed) => {
+    let maxRow = 0, maxCol = 0
+    for (const entry of entries) {
+      if (entry.orientation === 'across') {
+        maxCol = Math.max(maxCol, entry.startx - 1 + entry.answer.length)
+        maxRow = Math.max(maxRow, entry.starty)
+      } else {
+        maxRow = Math.max(maxRow, entry.starty - 1 + entry.answer.length)
+        maxCol = Math.max(maxCol, entry.startx)
+      }
     }
+    return { maxRow, maxCol }
   }
 
-  const rows = maxRow
-  const cols = maxCol
+  // If grid exceeds max size, iteratively remove the longest word that
+  // extends beyond bounds until it fits within MAX_GRID x MAX_GRID
+  let bounds = computeBounds(placed)
+  while ((bounds.maxRow > MAX_GRID || bounds.maxCol > MAX_GRID) && placed.length > 2) {
+    // Remove the word that contributes most to the oversized dimension
+    placed = placed.filter(entry => {
+      const endRow = entry.orientation === 'down'
+        ? entry.starty - 1 + entry.answer.length
+        : entry.starty
+      const endCol = entry.orientation === 'across'
+        ? entry.startx - 1 + entry.answer.length
+        : entry.startx
+      return endRow <= MAX_GRID && endCol <= MAX_GRID
+    })
+    bounds = computeBounds(placed)
+  }
+
+  if (placed.length === 0) return null
+
+  const rows = bounds.maxRow
+  const cols = bounds.maxCol
 
   // Initialize grid with all black cells
   const grid: GridCell[][] = Array.from({ length: rows }, (_, r) =>
@@ -126,7 +156,7 @@ export function buildCrossword(wordClues: WordClue[]): CrosswordData | null {
     if (number === undefined) continue
 
     const originalWord = normalizedToOriginal[pe.normalizedAnswer] ?? pe.normalizedAnswer
-    const clue = clueByNormalized[pe.normalizedAnswer] ?? ''
+    const clue = clueByNormalized[pe.normalizedAnswer] ?? `Palabra: ${originalWord.toLowerCase()}`
     const entry: ClueEntry = {
       number,
       clue,

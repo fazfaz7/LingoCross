@@ -44,8 +44,11 @@ export interface WordClue {
   clue: string
 }
 
+export type Difficulty = 'basico' | 'intermedio' | 'avanzado'
+
 export interface GenerateRequest {
   words: string[]
+  difficulty?: Difficulty
 }
 
 export interface GenerateResponse {

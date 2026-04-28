@@ -199,20 +199,22 @@ export function useCrosswordState(crossword: CrosswordData) {
 
       if (e.key === 'Tab') {
         e.preventDefault()
-        // Move to next/prev word
         const allClues = [...crossword.acrossClues, ...crossword.downClues].sort(
           (a, b) => a.number - b.number || (a.direction === 'across' ? -1 : 1)
         )
+        if (allClues.length === 0) return
         const currentWordId =
           direction === 'across'
-            ? crossword.grid[row][col].acrossWord
-            : crossword.grid[row][col].downWord
+            ? crossword.grid[row]?.[col]?.acrossWord
+            : crossword.grid[row]?.[col]?.downWord
         const currentIdx = allClues.findIndex(
           c => c.number === currentWordId && c.direction === direction
         )
+        // If not found (-1), start from 0 (forward) or last (backward)
+        const baseIdx = currentIdx === -1 ? (e.shiftKey ? 0 : -1) : currentIdx
         const nextIdx = e.shiftKey
-          ? (currentIdx - 1 + allClues.length) % allClues.length
-          : (currentIdx + 1) % allClues.length
+          ? (baseIdx - 1 + allClues.length) % allClues.length
+          : (baseIdx + 1) % allClues.length
         const nextClue = allClues[nextIdx]
         if (nextClue) {
           setActiveDirection(nextClue.direction)

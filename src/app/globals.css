@@ -18,6 +18,18 @@ body {
   box-shadow: none !important;
 }
 
+/* Floating emoji animation */
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  50%       { transform: translateY(-14px) rotate(4deg); }
+}
+@keyframes floatDown {
+  0%, 100% { transform: translateY(0px) rotate(3deg); }
+  50%       { transform: translateY(14px) rotate(-3deg); }
+}
+.float-up   { animation: floatUp   4s ease-in-out infinite; }
+.float-down { animation: floatDown 4s ease-in-out infinite; }
+
 @media print {
   body > * { display: none !important; }
   .print-view { display: block !important; position: static !important; left: 0 !important; }

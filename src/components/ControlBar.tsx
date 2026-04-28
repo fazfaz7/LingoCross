@@ -16,7 +16,7 @@ export function ControlBar({ onCheck, onReset, onPDF, onNewList, isExportingPDF 
       <button
         onClick={onCheck}
         className={BTN_BASE}
-        style={{ backgroundColor: '#58cc02', color: 'white', boxShadow: '0 4px 0 #46a302' }}
+        style={{ backgroundColor: '#6366f1', color: 'white', boxShadow: '0 4px 0 #4338ca' }}
       >
         ✅ Comprobar
       </button>

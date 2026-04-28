@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
-import type { AppState, CrosswordData, ClueEntry } from '@/lib/types'
+import type { AppState, CrosswordData, ClueEntry, Difficulty } from '@/lib/types'
 import { TeacherInput } from '@/components/TeacherInput'
 import { LoadingState } from '@/components/LoadingState'
 import { CrosswordGrid } from '@/components/CrosswordGrid'
@@ -61,7 +61,7 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">🧩</span>
-            <span className="text-lg font-black text-slate-800">Crucigramas</span>
+            <span className="text-lg font-black text-slate-800">LingoCross</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -70,7 +70,7 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
               <div className="w-32 h-3 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${progress}%`, backgroundColor: '#58cc02' }}
+                  style={{ width: `${progress}%`, backgroundColor: '#6366f1' }}
                 />
               </div>
               <span className="text-xs font-black text-slate-500">{progress}%</span>
@@ -78,7 +78,7 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
 
             {isChecked && (
               <div className="text-xs font-black px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: '#f0fdf4', color: '#16a34a' }}>
+                style={{ backgroundColor: '#ede9fe', color: '#6366f1' }}>
                 ✅ {correct}/{totalWhite}
               </div>
             )}
@@ -97,22 +97,22 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
       {/* Completion banner */}
       {isComplete && (
         <div className="text-center py-4 font-black text-lg text-white"
-          style={{ background: 'linear-gradient(90deg, #58cc02, #1cb0f6)' }}>
+          style={{ background: 'linear-gradient(90deg, #6366f1, #1cb0f6)' }}>
           🎉 ¡Crucigrama completado! ¡Excelente trabajo! 🎉
         </div>
       )}
 
       <main className="max-w-6xl mx-auto px-4 py-6">
-        <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex flex-col lg:flex-row gap-6 items-start justify-center">
 
-          {/* LEFT: Grid + controls */}
-          <div className="flex-1 min-w-0 flex flex-col gap-4">
+          {/* LEFT: Grid + controls — wraps tightly around content */}
+          <div className="flex flex-col gap-4 w-fit mx-auto lg:mx-0">
 
             {/* Active clue chip */}
             <div style={{ minHeight: 44 }}>
               {activeClue && (
                 <div
-                  className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-bold max-w-full"
+                  className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-bold max-w-xl"
                   style={{
                     backgroundColor: 'white',
                     border: `2px solid ${activeDirection === 'across' ? '#3b82f6' : '#8b5cf6'}`,
@@ -126,14 +126,14 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
                   >
                     {activeClue.number} {activeDirection === 'across' ? '→' : '↓'}
                   </span>
-                  <span className="truncate">{activeClue.clue}</span>
+                  <span>{activeClue.clue}</span>
                 </div>
               )}
             </div>
 
-            {/* Grid card */}
+            {/* Grid card — fits tightly around the grid */}
             <div
-              className="bg-white rounded-3xl flex items-center justify-center p-4 sm:p-6"
+              className="bg-white rounded-3xl w-fit"
               style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.08)', border: '2px solid #f1f5f9' }}
             >
               <CrosswordGrid
@@ -160,14 +160,11 @@ function CrosswordApp({ crossword, onNewList }: { crossword: CrosswordData; onNe
 
           {/* RIGHT: Clues panel */}
           <div
-            className="lg:w-72 xl:w-80 bg-white rounded-3xl p-5 h-fit lg:max-h-[80vh] overflow-y-auto"
+            className="lg:w-72 xl:w-80 bg-white rounded-3xl p-5 h-fit lg:max-h-[80vh] overflow-y-auto w-full lg:sticky lg:top-20"
             style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.08)', border: '2px solid #f1f5f9' }}
           >
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-black text-sm"
-                style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}>
-                📋
-              </div>
+              <span className="text-xl">📋</span>
               <h2 className="font-black text-slate-800 text-base">Pistas</h2>
             </div>
             <ClueList
@@ -196,7 +193,7 @@ export default function Home() {
   const [error, setError] = useState('')
   const [savedWords, setSavedWords] = useState('')
 
-  const handleGenerate = useCallback(async (words: string[]) => {
+  const handleGenerate = useCallback(async (words: string[], difficulty: Difficulty) => {
     setSavedWords(words.join('\n'))
     setAppState('loading')
     setError('')
@@ -204,7 +201,7 @@ export default function Home() {
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ words }),
+        body: JSON.stringify({ words, difficulty }),
       })
       const data = await res.json()
       if (!data.success || !data.crossword) {
@@ -230,17 +227,56 @@ export default function Home() {
     return <CrosswordApp crossword={crossword} onNewList={handleNewList} />
   }
 
+  /* Floating emojis — language / education themed */
+  const floatingLeft = ['📚', '✏️', '🌍', '🎓', '🔤', '🏆']
+  const floatingRight = ['💬', '📖', '⭐', '💡', '🎯', '🌟']
+
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#f7f8ff', fontFamily: 'var(--font-nunito), Nunito, sans-serif' }}>
       {/* Header */}
       <header className="bg-white px-5 py-4" style={{ borderBottom: '2px solid #f1f5f9', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
         <div className="flex items-center justify-center gap-2">
           <span className="text-2xl">🧩</span>
-          <span className="text-xl font-black text-slate-800">Crucigramas</span>
+          <span className="text-xl font-black text-slate-800">LingoCross</span>
         </div>
       </header>
 
-      <main className="flex-1 flex items-start justify-center pt-12 px-4 pb-12">
+      <main className="flex-1 flex items-center justify-center px-4 py-10 relative overflow-hidden">
+
+        {/* Floating emojis — left side, spread across full height */}
+        {floatingLeft.map((emoji, i) => (
+          <span
+            key={`left-${emoji}`}
+            className={`hidden lg:block absolute pointer-events-none select-none ${i % 2 === 0 ? 'float-up' : 'float-down'}`}
+            style={{
+              left: `${4 + (i % 2) * 4}%`,
+              top: `${12 + i * 22}%`,
+              fontSize: 38,
+              opacity: 0.3,
+              animationDelay: `${i * 0.6}s`,
+            }}
+          >
+            {emoji}
+          </span>
+        ))}
+
+        {/* Floating emojis — right side, spread across full height */}
+        {floatingRight.map((emoji, i) => (
+          <span
+            key={`right-${emoji}`}
+            className={`hidden lg:block absolute pointer-events-none select-none ${i % 2 === 0 ? 'float-down' : 'float-up'}`}
+            style={{
+              right: `${4 + (i % 2) * 4}%`,
+              top: `${18 + i * 20}%`,
+              fontSize: 38,
+              opacity: 0.3,
+              animationDelay: `${i * 0.8}s`,
+            }}
+          >
+            {emoji}
+          </span>
+        ))}
+
         {appState === 'input' && (
           <TeacherInput onGenerate={handleGenerate} initialWords={savedWords} />
         )}
@@ -258,7 +294,7 @@ export default function Home() {
             <button
               onClick={handleNewList}
               className="btn-press w-full py-4 rounded-2xl font-black text-lg text-white"
-              style={{ backgroundColor: '#58cc02', boxShadow: '0 5px 0 #46a302' }}
+              style={{ backgroundColor: '#6366f1', boxShadow: '0 5px 0 #4338ca' }}
             >
               Intentar de nuevo
             </button>

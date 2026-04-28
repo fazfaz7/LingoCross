@@ -6,8 +6,8 @@ const STEPS = [
   { emoji: '🔍', label: 'Analizando vocabulario…',         color: '#818cf8' },
   { emoji: '🤖', label: 'Generando definiciones con IA…',  color: '#f59e0b' },
   { emoji: '🤖', label: 'Generando definiciones con IA…',  color: '#f59e0b' },
-  { emoji: '🧩', label: 'Construyendo el crucigrama…',     color: '#58cc02' },
-  { emoji: '🧩', label: 'Construyendo el crucigrama…',     color: '#58cc02' },
+  { emoji: '🧩', label: 'Construyendo el crucigrama…',     color: '#6366f1' },
+  { emoji: '🧩', label: 'Construyendo el crucigrama…',     color: '#6366f1' },
   { emoji: '✨', label: '¡Casi listo!',                    color: '#ec4899' },
 ]
 

@@ -18,9 +18,10 @@ interface CrosswordGridProps {
 
 function getCellSize(cols: number, printMode: boolean): number {
   if (printMode) return 26
-  if (cols <= 7) return 48
-  if (cols <= 10) return 44
-  if (cols <= 14) return 40
+  if (cols <= 6) return 58
+  if (cols <= 8) return 52
+  if (cols <= 11) return 46
+  if (cols <= 14) return 42
   if (cols <= 18) return 36
   return 30
 }
