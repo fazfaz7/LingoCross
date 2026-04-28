@@ -50,14 +50,6 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Deployment
-
-The easiest way is [Vercel](https://vercel.com):
-
-1. Push the repo to GitHub
-2. Import the project on Vercel
-3. Add `OPENAI_API_KEY` in **Settings → Environment Variables**
-4. Deploy
 
 ## Usage
 
@@ -66,6 +58,4 @@ The easiest way is [Vercel](https://vercel.com):
 3. Click **¡Generar Crucigrama!**
 4. Solve the crossword or download it as a PDF for classroom use
 
-## License
 
-MIT
