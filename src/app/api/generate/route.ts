@@ -3,6 +3,55 @@ import OpenAI from 'openai'
 import { buildCrossword } from '@/lib/crosswordBuilder'
 import type { WordClue, GenerateResponse, Difficulty } from '@/lib/types'
 
+// ---------------------------------------------------------------------------
+// In-memory rate limiter — fixed window, per IP
+//
+// Works well for single-process deployments (Docker, Railway, Render).
+// On serverless platforms (Vercel, AWS Lambda) each instance has its own
+// Map, so the limit applies per-instance rather than globally. For strict
+// global enforcement, replace with Upstash Redis + @upstash/ratelimit.
+// ---------------------------------------------------------------------------
+const RATE_LIMIT_WINDOW_MS = 60_000  // 1 minute
+const RATE_LIMIT_MAX = 8             // requests per window per IP
+
+interface RateEntry { count: number; resetAt: number }
+const rateLimitMap = new Map<string, RateEntry>()
+
+// Prune expired entries on every request to prevent unbounded memory growth.
+function pruneExpired(now: number) {
+  for (const [key, entry] of rateLimitMap) {
+    if (now > entry.resetAt) rateLimitMap.delete(key)
+  }
+}
+
+function getIp(req: NextRequest): string {
+  return (
+    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    req.headers.get('x-real-ip') ??
+    'unknown'
+  )
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetAt: number } {
+  const now = Date.now()
+  pruneExpired(now)
+
+  const entry = rateLimitMap.get(ip)
+
+  if (!entry || now > entry.resetAt) {
+    const resetAt = now + RATE_LIMIT_WINDOW_MS
+    rateLimitMap.set(ip, { count: 1, resetAt })
+    return { allowed: true, remaining: RATE_LIMIT_MAX - 1, resetAt }
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return { allowed: false, remaining: 0, resetAt: entry.resetAt }
+  }
+
+  entry.count++
+  return { allowed: true, remaining: RATE_LIMIT_MAX - entry.count, resetAt: entry.resetAt }
+}
+
 const SYSTEM_PROMPTS: Record<Difficulty, string> = {
   basico: `Eres un experto en lingüística española y creación de crucigramas educativos para principiantes.
 Tu tarea es generar pistas en español para una lista de palabras.
@@ -61,6 +110,22 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional, con esta e
 }
 
 export async function POST(req: NextRequest) {
+  // Rate limit check
+  const ip = getIp(req)
+  const rl = checkRateLimit(ip)
+  const rlHeaders = {
+    'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
+    'X-RateLimit-Remaining': String(rl.remaining),
+    'X-RateLimit-Reset': String(Math.ceil(rl.resetAt / 1000)),
+  }
+
+  if (!rl.allowed) {
+    return NextResponse.json<GenerateResponse>(
+      { success: false, error: 'Demasiadas solicitudes. Espera un momento e intenta de nuevo.' },
+      { status: 429, headers: { ...rlHeaders, 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } }
+    )
+  }
+
   // Guard: API key must be present
   if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json<GenerateResponse>({

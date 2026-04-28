@@ -16,7 +16,7 @@ export const PrintView = forwardRef<HTMLDivElement, PrintViewProps>(
         style={{ width: 700, padding: 32, backgroundColor: '#fff', fontFamily: 'Arial, sans-serif' }}
       >
         <h1 style={{ textAlign: 'center', fontSize: 24, marginBottom: 8, color: '#111' }}>
-          Crucigrama
+          LingoCross
         </h1>
         <p style={{ textAlign: 'center', fontSize: 12, color: '#666', marginBottom: 24 }}>
           Completa el crucigrama con las palabras correspondientes

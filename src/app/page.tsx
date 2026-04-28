@@ -11,6 +11,9 @@ import { PrintView } from '@/components/PrintView'
 import { useCrosswordState } from '@/hooks/useCrosswordState'
 import { exportToPDF } from '@/lib/pdfExport'
 
+const FLOATING_LEFT  = ['📚', '✏️', '🌍', '🎓', '🔤', '🏆']
+const FLOATING_RIGHT = ['💬', '📖', '⭐', '💡', '🎯', '🌟']
+
 function countWhite(crossword: CrosswordData) {
   return crossword.grid.flat().filter(c => !c.isBlack).length
 }
@@ -227,10 +230,6 @@ export default function Home() {
     return <CrosswordApp crossword={crossword} onNewList={handleNewList} />
   }
 
-  /* Floating emojis — language / education themed */
-  const floatingLeft = ['📚', '✏️', '🌍', '🎓', '🔤', '🏆']
-  const floatingRight = ['💬', '📖', '⭐', '💡', '🎯', '🌟']
-
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#f7f8ff', fontFamily: 'var(--font-nunito), Nunito, sans-serif' }}>
       {/* Header */}
@@ -244,7 +243,7 @@ export default function Home() {
       <main className="flex-1 flex items-center justify-center px-4 py-10 relative overflow-hidden">
 
         {/* Floating emojis — left side, spread across full height */}
-        {floatingLeft.map((emoji, i) => (
+        {FLOATING_LEFT.map((emoji, i) => (
           <span
             key={`left-${emoji}`}
             className={`hidden lg:block absolute pointer-events-none select-none ${i % 2 === 0 ? 'float-up' : 'float-down'}`}
@@ -261,7 +260,7 @@ export default function Home() {
         ))}
 
         {/* Floating emojis — right side, spread across full height */}
-        {floatingRight.map((emoji, i) => (
+        {FLOATING_RIGHT.map((emoji, i) => (
           <span
             key={`right-${emoji}`}
             className={`hidden lg:block absolute pointer-events-none select-none ${i % 2 === 0 ? 'float-down' : 'float-up'}`}

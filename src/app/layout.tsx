@@ -9,8 +9,28 @@ const nunito = Nunito({
 })
 
 export const metadata: Metadata = {
-  title: 'Crucigramas — Generador para profesores de español',
-  description: 'Genera crucigramas interactivos a partir de listas de vocabulario en español',
+  title: {
+    default: 'LingoCross — Generador de crucigramas con IA',
+    template: '%s | LingoCross',
+  },
+  description:
+    'Genera crucigramas interactivos en segundos a partir de tu lista de vocabulario en español. La IA crea las pistas automáticamente.',
+  keywords: ['crucigrama', 'español', 'vocabulario', 'IA', 'profesores', 'educación'],
+  openGraph: {
+    title: 'LingoCross — Generador de crucigramas con IA',
+    description:
+      'Genera crucigramas interactivos en segundos a partir de tu lista de vocabulario en español.',
+    type: 'website',
+    locale: 'es_ES',
+    siteName: 'LingoCross',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LingoCross — Generador de crucigramas con IA',
+    description:
+      'Genera crucigramas interactivos en segundos a partir de tu lista de vocabulario en español.',
+  },
+  robots: { index: true, follow: true },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
